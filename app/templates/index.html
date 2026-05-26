@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LinkCorto · Acortador de URLs</title>
+  <style>
+    :root {
+      --bg:       #0f1117;
+      --card:     #1a1d2e;
+      --accent:   #6c63ff;
+      --accent2:  #ff6584;
+      --text:     #e2e8f0;
+      --muted:    #718096;
+      --border:   #2d3748;
+      --green:    #48bb78;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    header .logo { font-size: 1.5rem; font-weight: 800; color: var(--accent); }
+    header .tagline { color: var(--muted); font-size: 0.85rem; }
+    header .badge {
+      margin-left: auto;
+      background: var(--green);
+      color: #000;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      max-width: 700px;
+      margin: 3rem auto 0;
+      padding: 0 1.5rem;
+      text-align: center;
+    }
+    .hero h1 { font-size: 2.4rem; font-weight: 800; line-height: 1.2; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--muted); margin-top: 0.75rem; font-size: 1rem; }
+
+    /* ── Formulario ── */
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      margin: 2rem auto;
+      max-width: 700px;
+    }
+    .form-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .form-row input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .form-row input:focus { border-color: var(--accent); }
+    .form-row input::placeholder { color: var(--muted); }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.85rem 1.75rem;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .2s, transform .1s;
+      white-space: nowrap;
+    }
+    .btn:hover  { opacity: .88; }
+    .btn:active { transform: scale(.97); }
+
+    /* ── Tabla de URLs ── */
+    .section {
+      max-width: 900px;
+      margin: 0 auto 3rem;
+      padding: 0 1.5rem;
+    }
+    .section h2 {
+      font-size: 1.1rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      margin-bottom: 1rem;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      text-align: left;
+      padding: .6rem 1rem;
+      font-size: .75rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: .08em;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background .15s;
+    }
+    tbody tr:hover { background: var(--card); }
+    tbody td { padding: .75rem 1rem; font-size: .9rem; }
+    .code-link {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .code-link:hover { text-decoration: underline; }
+    .original-url {
+      color: var(--muted);
+      max-width: 350px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+    .clicks-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: .72rem;
+      font-weight: 700;
+      padding: .2rem .55rem;
+      border-radius: 999px;
+    }
+    .empty { text-align: center; color: var(--muted); padding: 2rem; }
+
+    /* ── Stats bar ── */
+    .stats-bar {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 0 auto 2rem;
+      max-width: 700px;
+      padding: 0 1.5rem;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 2rem;
+      text-align: center;
+      flex: 1;
+      min-width: 120px;
+    }
+    .stat-card .num { font-size: 2rem; font-weight: 800; color: var(--accent); }
+    .stat-card .lbl { font-size: .75rem; color: var(--muted); margin-top: .2rem; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: .8rem;
+      padding: 2rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="logo">🔗 LinkCorto</span>
+  <span class="tagline">Acortador de URLs · Proyecto Telemática</span>
+  <span class="badge">● EN VIVO</span>
+</header>
+
+<div class="hero">
+  <h1>Acorta tus <span>enlaces</span><br/>al instante</h1>
+  <p>Servicio telemático desplegado con Docker en AWS · Proyecto Final</p>
+</div>
+
+<!-- Formulario principal -->
+<div class="form-card">
+  <form action="/shorten" method="POST">
+    <div class="form-row">
+      <input
+        type="text"
+        name="url"
+        placeholder="https://tu-url-larga.com/aqui..."
+        required
+        autofocus
+      />
+      <button type="submit" class="btn">Acortar →</button>
+    </div>
+  </form>
+</div>
+
+<!-- Stats rápidas (cargadas con JS) -->
+<div class="stats-bar" id="stats-bar">
+  <div class="stat-card"><div class="num" id="stat-urls">–</div><div class="lbl">URLs creadas</div></div>
+  <div class="stat-card"><div class="num" id="stat-clicks">–</div><div class="lbl">Clics totales</div></div>
+</div>
+
+<!-- Tabla de URLs recientes -->
+<div class="section">
+  <h2>Últimas URLs acortadas</h2>
+  {% if urls %}
+  <table>
+    <thead>
+      <tr>
+        <th>Código corto</th>
+        <th>URL original</th>
+        <th>Clics</th>
+        <th>Creada</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for url in urls %}
+      <tr>
+        <td>
+          <a class="code-link" href="/{{ url['code'] }}" target="_blank">
+            /{{ url['code'] }}
+          </a>
+        </td>
+        <td>
+          <span class="original-url" title="{{ url['original'] }}">
+            {{ url['original'] }}
+          </span>
+        </td>
+        <td><span class="clicks-badge">{{ url['clicks'] }}</span></td>
+        <td style="color:var(--muted);font-size:.8rem">{{ url['created'] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">Todavía no hay URLs. ¡Sé el primero en acortar una! 🚀</p>
+  {% endif %}
+</div>
+
+<footer>
+  LinkCorto · Proyecto Final Telemática · Universidad ·
+  <a href="/api/stats" style="color:var(--accent)">API Stats JSON</a> ·
+  <a href="/health" style="color:var(--accent)">Health Check</a>
+</footer>
+
+<script>
+  // Carga las estadísticas desde el endpoint /api/stats
+  fetch('/api/stats')
+    .then(r => r.json())
+    .then(data => {
+      document.getElementById('stat-urls').textContent   = data.total_urls;
+      document.getElementById('stat-clicks').textContent = data.total_clicks;
+    })
+    .catch(() => {});
+</script>
+
+</body>
+</html>

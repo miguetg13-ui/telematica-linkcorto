@@ -1,0 +1,55 @@
+# ─────────────────────────────────────────────────────────────
+#  docker-compose.yml · LinkCorto · Proyecto Final Telemática
+#  Arquitectura: Nginx (proxy) → Flask/Gunicorn (app)
+# ─────────────────────────────────────────────────────────────
+
+version: "3.9"
+
+services:
+
+  # ── Aplicación principal Flask ──────────────────────────
+  app:
+    build:
+      context: ./app          # Usa el Dockerfile en ./app
+      dockerfile: Dockerfile
+    container_name: linkcorto_app
+    restart: unless-stopped   # El contenedor se reinicia si falla
+    environment:
+      - DB_PATH=/data/urls.db
+      - FLASK_ENV=production
+    volumes:
+      - db_data:/data          # Persistencia de la base de datos
+    networks:
+      - webnet
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    # El contenedor app NO expone puertos directamente al host
+    # todo el tráfico pasa por Nginx
+
+  # ── Nginx como reverse proxy ────────────────────────────
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: linkcorto_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"                # Puerto público HTTP
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro  # Config de Nginx
+    networks:
+      - webnet
+    depends_on:
+      app:
+        condition: service_healthy   # Espera a que app esté sana
+
+# ── Volúmenes persistentes ──────────────────────────────
+volumes:
+  db_data:
+    driver: local
+
+# ── Red interna entre contenedores ─────────────────────
+networks:
+  webnet:
+    driver: bridge
