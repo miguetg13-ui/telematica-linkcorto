@@ -23,5 +23,5 @@ variable "key_name" {
 variable "repo_url" {
   description = "URL del repositorio GitHub del proyecto"
   type        = string
-  default     = "https://github.com/TU_USUARIO/telematica-linkcorto.git"
+  default     = "https://github.com/miguetg13-ui/telematica-linkcorto.git"
 }
